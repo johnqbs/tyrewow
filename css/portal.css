@@ -1,0 +1,6 @@
+/* Trade, provider and installer portal: the customer header with role-based navigation (T3). */
+.hdr .trade-badge{align-self:center}
+.portal-roles{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.drawer .who{font-size:14px;color:var(--muted);padding:10px 0 4px}
+.sample-badge{position:fixed;left:12px;bottom:12px;z-index:60}
+@media (max-width:767px){.sample-badge{position:static;margin:12px 0 0}}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/tick-blue.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic tests · Tyrewow prototype</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<style>.pass{color:var(--green)}.fail{color:var(--red);font-weight:700}li{margin:4px 0}</style>
+</head>
+<body>
+<main id="main" class="wrap" style="padding-top:28px;padding-bottom:48px">
+  <h1 class="d page-title">Logic tests</h1>
+  <p class="page-sub">Runs in the browser against a fresh seed. It checks the seed, every business rule in js/logic/, and scans the customer and trade pages for anything that must stay in the admin.</p>
+  <p id="summary" role="status" style="font-weight:700"></p>
+  <ol id="results"></ol>
+</main>
+<script defer src="js/bundle.js" data-page="tests/run"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device preview · Tyrewow prototype</title>
+<link rel="icon" href="assets/tick-blue.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/control.css">
+</head>
+<body>
+<div class="frame-page">
+  <div class="frame-bar">
+    <a class="btn btn-ghost btn-sm" href="index.html">Back to the control page</a>
+    <div class="seg" role="group" aria-label="Device">
+      <button type="button" data-w="390" aria-pressed="false">Phone 390</button>
+      <button type="button" data-w="820" aria-pressed="false">Tablet 820</button>
+    </div>
+    <form id="go"><label class="sr" for="src">Page</label><input class="in" id="src" type="text" spellcheck="false"><button class="btn btn-primary btn-sm" type="submit">Go</button></form>
+  </div>
+  <main class="frame-stage" id="main"><div class="device" id="device"><iframe id="view" title="Prototype page"></iframe></div></main>
+</div>
+<script defer src="js/bundle.js" data-page="pages/frame"></script>
+</body>
+</html>

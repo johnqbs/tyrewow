@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Tyrewow</title>
+<link rel="icon" href="../assets/tick-blue.png">
+<link rel="preload" href="../assets/hero-video-poster.jpg" as="image">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/shop.css">
+</head>
+<body data-shell="site" data-route="site/index.html" data-active="home" data-screen="Home B / Home A">
+<main id="main" class="home" tabindex="-1">
+  <!-- Hero: brand media and message, kept short so the listing peeks below (Main-v8, signed off 1 Dec) -->
+  <section class="hero" aria-label="Tyrewow">
+    <img class="hero-poster" src="../assets/hero-video-poster.jpg" alt="" width="1440" height="420">
+    <video id="hero-video" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="wrap hgrid">
+      <div class="hmsg">
+        <div class="hkick">New Zealand's Used Tyre Store for the Public</div>
+        <h1 class="hh1">Certified used tyres<br><span>from $49 + GST</span></h1>
+        <p class="hp">Every tyre is inspected, photographed and quality certified before it is listed. See real photos of the tyres you get.</p>
+        <div class="htrusts">
+          <span class="htrust"><img src="../assets/tick-light.png" alt="" width="15" height="16">Quality Certified</span>
+          <span class="htrust"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4CD640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8.5 5.5-14 15-14 0 10-5.5 15-13.5 15"/><path d="M5 19c3-5 6-8 10-10"/></svg>Sustainable</span>
+          <span class="htrust"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8FB0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Warranty Protected</span>
+        </div>
+      </div>
+      <div class="hways">
+        <div class="hkick2">Two ways to get your tyres</div>
+        <div class="hopts">
+          <a class="hopt" href="#shop">
+            <span class="hico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0049E2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h13v10H1zM14 9h4l3 3v4h-7z"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span>
+            <span class="hopt-t"><span class="hopt-h">To your door</span><span class="hsub">Delivered to your address</span></span>
+          </a>
+          <a class="hopt" href="#shop">
+            <span class="hico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0049E2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z"/></svg></span>
+            <span class="hopt-t"><span class="hopt-h">Fitted at a partner tyre shop</span><span class="hsub">Pick a shop near you at checkout</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="vctl" id="vctl" aria-label="Pause background video" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="#0A1A44"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#0A1A44"/></svg></button>
+  </section>
+
+  <section id="shop" class="shop" aria-labelledby="h-stock">
+    <div class="wrap" id="shop-root"></div>
+  </section>
+</main>
+<script defer src="../js/bundle.js" data-page="pages/home"></script>
+</body>
+</html>

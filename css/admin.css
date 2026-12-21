@@ -1,0 +1,48 @@
+/* Admin shell (A1): 248 px dark sidebar, white top bar, content on --page. */
+.admin{display:flex;min-height:100vh;background:var(--page)}
+.sb{width:var(--sidebar);flex:none;background:var(--navy-deep);padding:18px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb .sb-logo{height:44px;width:auto;display:block;align-self:flex-start;margin:2px 0 14px 8px}
+.sb a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:8px;color:var(--on-dark);text-decoration:none;font:600 14.5px var(--font-body)}
+.sb a svg{flex:none;display:block}
+.sb a.on,.sb a[aria-current="page"]{background:var(--blue);color:#FFFFFF}
+.sb a:hover{background:var(--navy-hover);color:#FFFFFF}
+.sb a.on:hover,.sb a[aria-current="page"]:hover{background:var(--blue)}
+.sb .grp{font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--sky);padding:14px 14px 6px}
+.sb .me{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--navy-line);display:flex;align-items:center;gap:10px;color:var(--on-dark);font-size:13px}
+.sb .me .av{width:34px;height:34px;border-radius:50%;background:var(--navy-hover);display:inline-flex;align-items:center;justify-content:center;color:#FFFFFF;font-weight:700;flex:none}
+.sb .me strong{color:#FFFFFF;display:block;font-size:14px}
+.admin-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:#FFFFFF;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
+.topbar .search{position:relative;width:340px;max-width:100%}
+.topbar .search svg{position:absolute;left:11px;top:12px}
+.topbar .search .in{padding-left:38px}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.bell{position:relative;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--navy);background:#FFFFFF}
+.menu-btn.admin-menu{display:none}
+.admin-content{padding:26px 28px 56px}
+.admin-content .page-title{font-size:40px}
+
+/* Laptop: icon rail with tooltips */
+@media (max-width:1279px) and (min-width:1024px){
+  .sb{width:76px;padding:18px 10px}
+  .sb .sb-logo{height:30px;margin:2px auto 14px}
+  .sb a{justify-content:center;padding:0;position:relative}
+  .sb a .lab{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--navy);color:#FFFFFF;padding:6px 10px;border-radius:6px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;z-index:50}
+  .sb a:hover .lab,.sb a:focus-visible .lab{opacity:1}
+  .sb .grp{font-size:0;padding:8px 0 4px;border-top:1px solid var(--navy-line);margin-top:6px}
+  .sb .me{justify-content:center}
+  .sb .me .who{display:none}
+}
+/* Tablet and phone: drawer behind a menu button */
+@media (max-width:1023px){
+  .sb{position:fixed;left:0;top:0;bottom:0;z-index:72;transform:translateX(-100%);transition:transform .2s;height:auto}
+  .admin.menu-open .sb{transform:none;box-shadow:12px 0 40px rgba(6,18,58,.35)}
+  .menu-btn.admin-menu{display:inline-flex}
+  .topbar{padding:10px 16px}
+  .topbar .search{order:3;width:100%}
+  .admin-content{padding:20px 16px 48px}
+  .admin-content .page-title{font-size:32px}
+}
+/* The sidebar is sticky; the column under it stays navy on long pages. */
+@media (min-width:1280px){ .admin{background:linear-gradient(to right,var(--navy-deep) var(--sidebar),var(--page) var(--sidebar))} }
+@media (max-width:1279px) and (min-width:1024px){ .admin{background:linear-gradient(to right,var(--navy-deep) 76px,var(--page) 76px)} }

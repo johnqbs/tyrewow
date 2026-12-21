@@ -1,0 +1,22 @@
+/* Design tokens: colours, type and spacing from BRIEF.md "Design system" and the boards. */
+/* The fonts (Inter, Barlow Condensed) are in fonts.css, as data: URLs. */
+
+:root{
+  --blue:#0049E2; --blue-hover:#0036A8;
+  --navy:#0A1A44; --navy-deep:#06123A; --navy-line:#1E2F66; --navy-hover:#12296B;
+  --ink:#0B1533; --ink-2:#2F3B57; --muted:#44506B; --label:#56627C;
+  --line:#D7DFF0; --line-soft:#EEF1F7; --input-line:#B9C4DE;
+  --page:#F5F7FC; --tint:#EEF3FF; --tint-line:#C9D7FA; --focus:#6C98FF;
+  --sky:#8FB0FF; --on-dark:#C6D2EE; --on-dark-2:#E3EAFB;
+  --green:#0F5A22; --green-bg:#E1F5E5;
+  --amber:#6E4300; --amber-bg:#FFEFCF; --note-bg:#FFF8E6; --note-line:#F0D79A; --note-ink:#4A3300;
+  --red:#8E1B1B; --red-bg:#FCE4E4;
+  --blue-badge:#E3ECFF; --grey-badge:#EEF1F5; --grey-ink:#2F3B57;
+  --tick:#1FAE46;
+  --font-display:'Barlow Condensed',sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --radius-card:12px; --radius-btn:6px;
+  --content:1240px; --gutter:24px;
+  --sidebar:248px;
+}
+@media (max-width:767px){ :root{ --gutter:16px } }

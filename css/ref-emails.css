@@ -1,0 +1,60 @@
+/* E1 Emails and texts (reference page, added 21 Dec 2026) */
+.emp{padding:44px 56px 56px;max-width:1440px;margin:0 auto;color:var(--ink)}
+.emp-hero{display:flex;flex-direction:column;gap:12px}
+.emp-k{font:700 15px var(--font-display);letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+.emp-hero h1{font-size:56px;line-height:1;margin:0}
+.emp-hero > p{margin:0;font-size:17px;line-height:1.6;color:var(--muted);max-width:900px}
+.emp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px}
+.emp-stats > div{background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.emp-stats strong{font:700 40px/1 var(--font-display);color:var(--navy)}
+.emp-stats span{font-size:13.5px;color:var(--muted)}
+.emp-jump{position:sticky;top:61px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;margin:24px 0 0;padding:10px 0;background:#F5F7FC;border-bottom:1px solid var(--line)}
+.emp-jump a{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#FFFFFF;color:var(--navy);font:600 13.5px var(--font-body);text-decoration:none}
+.emp-jump a:hover{border-color:var(--blue);color:var(--blue)}
+.emp-sec{margin-top:36px;scroll-margin-top:130px}
+.emp-sec > h2{font-size:40px;margin:0}
+.emp-p{margin:6px 0 16px;font-size:15px;line-height:1.55;color:var(--muted);max-width:880px}
+.emp-note{margin-top:32px;font-size:14px;color:var(--muted)}
+
+/* How it works */
+.jr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.jr{background:#FFFFFF;border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.jr h3{font-size:26px;margin:0}
+.jr-sub{margin:2px 0 12px;font-size:13.5px;color:var(--muted)}
+.jr-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.jr-steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line-soft)}
+.jr-when{display:flex;gap:10px;align-items:flex-start}
+.jr-when .num{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font:700 12.5px var(--font-body);flex:none}
+.jr-when strong{display:block;font-size:15px;color:var(--navy)}
+.jr-when span{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+.jr-msgs{display:flex;flex-direction:column;gap:6px}
+.mchip{display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:10px;background:#EEF3FF;border:1px solid #C9D7FA;text-decoration:none;color:var(--navy)}
+.mchip:hover{border-color:var(--blue);background:#E3ECFF}
+.mchip-n{font-weight:700;font-size:14px}
+.mchip-to{font-size:12.5px;color:var(--muted)}
+.mchip.off{background:#F2F4F8;border-color:var(--line);border-style:dashed}
+
+/* Every message */
+.mb{background:#FFFFFF;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-top:14px;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:22px;scroll-margin-top:130px}
+.mb:target{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,73,226,.15)}
+.mb-head{display:flex;flex-direction:column;gap:12px}
+.mb-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mb-t h3{font-size:26px;margin:0;flex-basis:100%}
+.mb-facts{margin:0;display:flex;flex-direction:column;gap:8px}
+.mb-facts dt{font:600 12px var(--font-body);color:var(--label)}
+.mb-facts dd{margin:0;font-size:14px;line-height:1.45}
+.mb-edit{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;font-weight:600}
+.mb .em-pair{align-items:flex-start}
+.mb .em{background:#FFFFFF}
+
+@media (max-width:1100px){.jr-grid{grid-template-columns:minmax(0,1fr)}.mb{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:899px){
+  .emp{padding:28px 16px 40px}
+  .emp-hero h1{font-size:40px}
+  .emp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .emp-jump{top:0;position:static}
+  .jr-steps li{grid-template-columns:minmax(0,1fr)}
+  .jr{padding:16px}
+  .mb{padding:16px}
+}
+@media print{.emp-jump{display:none}.mb,.jr{break-inside:avoid}}

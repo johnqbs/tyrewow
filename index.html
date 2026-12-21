@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo control page · Tyrewow prototype</title>
+<meta name="claude:search" content="Demo control page for a clickable prototype of a used-tyre shop with a customer website, trade portal, provider portal, installer jobs, admin and a driver phone app. Pick a portal and a sample person, open it, see the screen map and reset the sample data. Navy and blue Tyrewow look with condensed uppercase headings.">
+<link rel="icon" href="assets/tick-blue.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/control.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="cp-top"><div class="wrap">
+  <img src="assets/logo-tyrewow-on-dark.png" alt="Tyrewow" width="133" height="44">
+  <span class="cp-flag">Demo control page, not part of the product</span>
+</div></div>
+<main id="main" tabindex="-1">
+  <section class="cp-hero"><div class="wrap">
+    <div>
+      <h1 class="d">Tyrewow prototype</h1>
+      <p>Open any portal as a sample person, follow a scenario, or reset the demo. Everything runs in this browser with sample data: no real payments and no real messages.</p>
+    </div>
+    <label class="switch" style="color:#FFFFFF"><input type="checkbox" id="presentation"> Presentation mode</label>
+  </div></section>
+  <div class="wrap" style="padding-bottom:64px">
+    <section class="cp-section" aria-labelledby="h-status">
+      <h2 class="d" id="h-status">Status</h2>
+      <p>The shared demo state. An action in one portal shows up in the others, also in another open tab.</p>
+      <div id="status"></div>
+    </section>
+    <section class="cp-section" aria-labelledby="h-portals">
+      <h2 class="d" id="h-portals">Portals</h2>
+      <p>Pick a person, then open the portal in a new tab or inside a phone frame. In the online preview, Open uses this tab; the Demo button on every page leads back here.</p>
+      <div class="tiles" id="portals"></div>
+    </section>
+    <section class="cp-section" id="scenarios" aria-labelledby="h-scenarios">
+      <h2 class="d" id="h-scenarios">Scenarios</h2>
+      <p>Start loads the scenario's starting state and opens its first screen. The demo bar then guides each step. Every scenario also works by clicking through without the guide.</p>
+      <div id="scenario-list"></div>
+    </section>
+    <section class="cp-section" aria-labelledby="h-options">
+      <h2 class="d" id="h-options">Options</h2>
+      <p>Design choices the client is still deciding. Every page follows them at once, also in another open tab.</p>
+      <div class="card pad" id="options"></div>
+    </section>
+    <section class="cp-section" id="device" aria-labelledby="h-device">
+      <h2 class="d" id="h-device">Device preview</h2>
+      <p>Open any screen on a desktop in a new tab (in the online preview, in this tab), or inside a tablet or phone frame with a field to change pages. Presentation mode, at the top of this page, hides the demo bar and the Sample data badges for client sessions.</p>
+      <div class="card pad" id="device-preview"></div>
+    </section>
+    <section class="cp-section" id="tools" aria-labelledby="h-tools">
+      <h2 class="d" id="h-tools">Demo tools</h2>
+      <p>The events a real system would get from time passing, other customers, banks and providers. Every tool writes an audit entry marked demo and says what happened. The same tools are in the demo bar on every page.</p>
+      <div class="card pad" id="tools-panel"></div>
+    </section>
+    <section class="cp-section" id="outbox-sec" aria-labelledby="h-outbox">
+      <h2 class="d" id="h-outbox">Outbox</h2>
+      <p>Every simulated email and text, newest first. Nothing is really sent. Press View to see the email as the person gets it. <a href="reference/emails.html">See every email and text, and when each is sent</a>.</p>
+      <div id="outbox"></div>
+    </section>
+    <section class="cp-section" aria-labelledby="h-map">
+      <h2 class="d" id="h-map">Screen map</h2>
+      <p>Every screen, grouped by portal, with its canvas code and the scenarios that use it.</p>
+      <div id="map"></div>
+    </section>
+  </div>
+</main>
+<script defer src="js/bundle.js" data-page="pages/control"></script>
+</body>
+</html>
