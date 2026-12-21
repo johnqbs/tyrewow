@@ -33,7 +33,10 @@ server. Opened from disk it is skipped and says so.
 Any static host works, with no changes and no build settings:
 
 - **Netlify Drop**: drag this whole folder onto https://app.netlify.com/drop. The site opens at the control page.
-- **Other hosts** (GitHub Pages, Cloudflare Pages, an S3 bucket): upload the folder as it is. All links are
+- **GitHub Pages** (this repository): in the repository's Settings > Pages, set Source to "Deploy from a
+  branch", pick `main` and `/ (root)`, and save. After a minute or two the site opens at
+  https://johnqbs.github.io/tyrewow/ (the control page). Every push to `main` updates it.
+- **Other hosts** (Cloudflare Pages, an S3 bucket): upload the folder as it is. All links are
   relative, so it also works from a sub-folder.
 
 `BRIEF.md`, `NOTES.md` and `README.md` are not needed online and can be left out.
