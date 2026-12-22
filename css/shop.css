@@ -208,18 +208,28 @@
 .tp-hero > img{max-height:91%;width:auto}
 .bigph{position:absolute;inset:0;display:block}
 .bigph svg{width:100%;height:100%;display:block}
-.grows{display:flex;flex-direction:column;gap:10px}
-.grow-rep{display:flex;gap:12px;align-items:center}
-.grow-rep span{font-size:13px;line-height:1.45;color:var(--muted)}
-.grow-rep strong{color:var(--navy);display:block}
-.thumb.rep{width:64px;height:64px;background:#FFFFFF}
-.thumb.rep img{height:52px !important;margin:4px auto}
-.grow{display:flex;gap:12px;align-items:center;padding-top:10px;border-top:1px solid #E3E8F3}
-.grow-l{display:flex;gap:12px;align-items:center;flex:none;width:210px}
-.grow-l > span:last-child{font-size:13px;line-height:1.4;color:var(--muted)}
-.grow-l strong{color:var(--navy);display:block}
-.grow-th{display:flex;gap:12px}
+/* Gallery of the tyre picked in "Your N tyres" (client review, 22 Dec) */
+.ghd{display:flex;align-items:center;gap:12px;background:#FFFFFF;border:1px solid var(--line);border-radius:var(--radius-card);padding:10px 10px 10px 14px}
+.ghd .ynum{width:34px;height:34px;font-size:16px}
+.ghd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.4;color:var(--muted)}
+.ghd-t strong{font-size:15px;color:var(--navy)}
+.ghd-nav{display:flex;gap:6px;flex:none}
+.gnav{appearance:none;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:#FFFFFF;color:var(--navy);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.gnav:hover{border-color:var(--blue);color:var(--blue);background:var(--tint)}
+.htag{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:8px;background:#FFFFFF;border-radius:999px;padding:4px 12px 4px 4px;font:700 13px var(--font-body);color:var(--navy);box-shadow:0 2px 8px rgba(6,18,58,.12)}
+.htag .ynum{width:24px;height:24px;font-size:12px}
+.gstrip{display:flex;gap:10px;align-items:flex-start;overflow-x:auto;padding:3px}
+.gth{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:88px}
+.gth .thumb{width:88px;height:70px}
+.gth-l{font-size:12px;line-height:1.3;font-weight:600;color:var(--muted);text-align:center}
+.gsep{width:1px;align-self:stretch;background:var(--line);margin:0 2px;flex:none}
+.thumb.rep{background:#FFFFFF}
+.thumb.rep img{height:58px !important;margin:4px auto}
+.ghint{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.flash{animation:gflash .9s ease-out}
+@keyframes gflash{from{box-shadow:0 0 0 4px rgba(0,73,226,.45)}to{box-shadow:0 0 0 4px rgba(0,73,226,0)}}
 .ynum{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#FFFFFF;font:700 14px var(--font-body);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ynum.is-on{background:var(--blue)}
 .tp-buy{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px}
 .tp-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tp-size{font-size:54px}
@@ -244,9 +254,14 @@
 .yhint{font:500 12px var(--font-body);letter-spacing:0;text-transform:none;color:var(--label)}
 .ynone{padding:14px 16px;font-size:14px;color:var(--muted)}
 .ylist{list-style:none;margin:0;padding:0}
-.yrow{display:grid;grid-template-columns:56px minmax(0,1fr) auto 44px;align-items:center;gap:12px;padding:10px 6px 10px 14px;border-bottom:1px solid var(--line-soft)}
-.yrow.is-view{background:#F4F7FF;box-shadow:inset 3px 0 0 var(--blue)}
-.yph{appearance:none;position:relative;width:56px;height:44px;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;background:var(--page);display:block}
+.yrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;padding:0 6px 0 0;border-bottom:1px solid var(--line-soft)}
+.yrow:hover{background:#F8FAFF}
+.yrow.is-view{background:#EEF3FF;box-shadow:inset 4px 0 0 var(--blue)}
+.ysel{appearance:none;display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0 10px 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ysel:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.yph{position:relative;width:56px;height:44px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--page);display:block}
+.yph .ynum.sm{position:absolute;left:3px;top:3px;width:20px;height:20px;font-size:11px;box-shadow:0 0 0 2px #FFFFFF}
+.yview{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-size:12px;font-weight:700;color:var(--blue)}
 .yph > svg{width:100%;height:100%;display:block}
 .yrow.is-view .yph{border:2px solid var(--blue)}
 .ytx{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -354,20 +369,25 @@
   .lexp{grid-template-columns:64px minmax(0,1.6fr) 120px 70px 110px 100px}
 }
 @media (max-width:899px){
-  .tp-top{flex-direction:column;align-items:stretch;gap:20px}
+  .tp-top{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:20px}
   .tp-gal,.tp-buy,.tp-cards{flex:none}
   .tp-hero{height:280px}
-  .grows{gap:8px}
-  .grow{flex-direction:column;align-items:flex-start;gap:8px}
-  .grow-l{width:auto}
-  .grow-th{max-width:100%;overflow-x:auto;padding:3px}
-  .grow-th .thumb{width:72px;height:56px}
+  .gth{width:72px}
+  .gth .thumb{width:72px;height:58px}
+  .thumb.rep img{height:48px !important}
+  .gth-l{font-size:11px}
 }
 @media (max-width:767px){
   .tyre-page{padding-bottom:84px}
   .tp-size{font-size:44px}
   .tp-buy.pad,.tp-cards.pad{padding:16px 14px}
-  .yrow{grid-template-columns:48px minmax(0,1fr) auto 40px;gap:10px;padding:10px 4px 10px 10px}
+  .gstrip{gap:6px}
+  .gth{width:56px}
+  .gth.grep{width:88px}
+  .gth .thumb{width:56px;height:46px}
+  .thumb.rep img{height:38px !important}
+  .yrow{grid-template-columns:minmax(0,1fr) 40px;gap:4px;padding:0 4px 0 0}
+  .ysel{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px 0 10px 10px}
   .yph{width:48px;height:40px}
   .yt1{flex-wrap:wrap;gap:2px 8px}
   .ym{white-space:normal}

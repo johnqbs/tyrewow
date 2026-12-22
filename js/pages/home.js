@@ -1,15 +1,16 @@
 // Home (Main-v8-2 option B, the default; Main-v8-1 option A when the control page picks it).
-// Search, filters, the "Tyres needed" question, grid and list views, and Add to cart on each card.
+// Search, filters, the "Tyres needed" question, grid and list views, and Add to cart on each card (it adds the
+// tyres, then opens their tyre page).
 // Every rule comes from js/logic/: shopModels and cardFor (search.js), addToCart and limitCheck (cart.js).
 import { boot } from '../boot.js';
 import { getState, subscribe, write, now } from '../store.js';
 import { shopModels, cardFor } from '../logic/search.js';
-import { addToCart, cartCount } from '../logic/cart.js';
+import { addToCart, cartCount, cartOf } from '../logic/cart.js';
 import { esc, delegate, patch, session } from '../ui/dom.js';
 import { url, asset } from '../paths.js';
 import { money } from '../ui/format.js';
 import { brandLogo, miniPhoto, madeYear, CAM } from '../ui/tyre-art.js';
-import { askQuantity, addedToCart, limitPopup } from '../ui/shop-modals.js';
+import { askQuantity, limitPopup } from '../ui/shop-modals.js';
 import { pickText, availText } from '../ui/tyre-text.js';
 
 boot();
@@ -212,7 +213,11 @@ function add(modelId) {
   });
   if (res.limit) { limitPopup({ limit: res.limit, count: cartCount(getState(), key) }); return; }
   if (res.gone) { render(); return; }
-  addedToCart({ model: d.m, tyres: d.c.tyres, prices: d.c.prices, count: cartCount(getState(), key), optionA: optionA() });
+  // Client review, 22 Dec: once the tyres are added, the tyre page opens so the customer sees the exact tyres
+  // they added, with their photos. The tyre page says they were added (it replaces the Added to cart pop-up here).
+  const c = cartOf(getState(), key);
+  const n = c ? c.serials.filter((x) => (c.from || {})[x] === modelId).length : serials.length;
+  location.href = url(`site/tyre.html?model=${encodeURIComponent(modelId)}&qty=${n || serials.length}&added=1`);
 }
 
 delegate(root, {

@@ -3944,7 +3944,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
           options: { home: "B" },
           steps: [
             { page: "site/index.html", text: "On the Continental EcoContact 6 card, press + to make it 2 tyres and see the exact total." },
-            { page: tyrePage(ECO, 2), text: "This is the tyre page with 8 available (C1a). Click a thumbnail of tyre 2: the main image changes." },
+            { page: tyrePage(ECO, 2), text: "This is the tyre page with 8 available (C1a). In Your 2 tyres, click tyre 2: the photos on the left change to that tyre. Click one of its thumbnails: the main image changes." },
             { text: "Press Add 2 tyres to cart, then Checkout." },
             { text: "In Check before you order (C3b), tick the confirmation, then press Continue to checkout." },
             { text: "Checkout (C10): enter the details (or press Demo: fill in sample details), choose Fitted at a partner shop, Mt Albert Tyre & Auto, pay by card, tick the terms and press Pay." },
@@ -4001,7 +4001,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
           steps: [
             { page: tyrePage(ECO, 4), text: "Press −: the weakest tyre is removed, with Undo." },
             { text: "Press × on a chosen tyre to remove it, then Undo to put it back." },
-            { text: "Tick a tyre in the list to add it. The total and the gallery rows update at once." }
+            { text: "Tick a tyre in the list to add it. The total and Your tyres update at once." }
           ]
         },
         {
@@ -4012,8 +4012,8 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
           persons: { site: "guest" },
           options: { home: "B" },
           steps: [
-            { page: "site/index.html", text: "On one card, make it 2 tyres and press Add 2 to cart." },
-            { text: "On another card, make it 3 tyres and press Add 3 to cart: it is blocked, and the pop-up explains the limit." },
+            { page: "site/index.html", text: "On one card, make it 2 tyres and press Add 2 to cart. The tyres are added and their tyre page opens." },
+            { page: "site/index.html", text: "Back in the shop, on another card, make it 3 tyres and press Add 3 to cart: it is blocked, and the pop-up explains the limit." },
             { page: tyrePage(ECO, 4), text: "On a tyre page, + stops at 4, and ticking a fifth tyre is refused." }
           ]
         },
@@ -5738,42 +5738,6 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
     });
     (group3.querySelector(".is-on") || group3.querySelector("button")).focus();
   }
-  function addedToCart({ model: model2, tyres, prices, count, optionA: optionA2 }) {
-    const q12 = tyres.length;
-    const total = prices.reduce((a, p) => a + p, 0);
-    const breakdown = model2.isNew ? `${q12} × ${money(prices[0])}` : tyres.map((t, i) => `${t.tread.toFixed(1)} mm ${money(prices[i])}`).join(" + ");
-    const body = `
-    <div class="msec added-row">
-      <img src="${asset("tyre-representative.jpg")}" alt="" width="72" height="72" class="added-img">
-      <div class="added-info">
-        <div class="row" style="gap:8px">${brandLogo(model2.brand, 32)}${model2.isNew ? '<span class="new-b">New tyre</span>' : '<span class="used-b">Used tyre</span>'}</div>
-        <div class="added-size">${esc(model2.size)} ${esc(model2.rating)} <span>${esc(model2.brand)} ${esc(model2.model)}</span></div>
-        <div class="mini-spec">Tread Pattern: <strong>${esc(model2.pattern)}</strong></div>
-        ${model2.isNew ? `<div class="mfg">Manufactured <strong>${madeYear(model2.year)}</strong></div>` : ""}
-      </div>
-      <div class="added-total"><span class="mini-spec">${esc(breakdown)}</span><div class="price">${money(total)}<span class="gst">+ GST</span></div></div>
-    </div>
-    <div class="msec">
-      <div class="lbl">Your tyres</div>
-      <div class="row" style="gap:10px;margin-top:8px">${tyres.map((t, i) => `<div class="uthumb">${miniPhoto("Actual photo of tyre T" + (i + 1))}<span class="ulab">T${i + 1}</span></div>`).join("")}</div>
-      <p class="mini-p">These are the best-matched tyres for your quantity: the closest tread depths, deepest first. Your cart shows each tyre's photos and tread depth before you pay. To choose different tyres, use See all tyres.</p>
-    </div>`;
-    const m = openModal({
-      title: "Added to cart",
-      tone: "tint",
-      wide: true,
-      body,
-      headIcon: `<img src="${asset("tick-blue.png")}" alt="" width="21" height="22" style="height:22px;width:auto;display:block">`,
-      actions: [
-        { label: "Continue shopping", cls: "btn-ghost" },
-        optionA2 ? { label: `Go to cart (${count})`, cls: "btn-primary", href: url("site/cart.html") } : { label: `Checkout (${count})`, cls: "btn-primary", onClick: (c) => {
-          c();
-          checkBeforeOrder({});
-        } }
-      ]
-    });
-    return m;
-  }
   function limitPopup({ limit, count }) {
     return openModal({
       title: limit.title,
@@ -7096,7 +7060,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
       OPEN_ORDER_DONE = ["Fitted", "Delivered", "Cancelled", "Refunded"];
       OPTIONS = [
         ["home", "Home page", [["B", "Option B: all tyres, quantity on each card (default)"], ["A", "Option A: quantity asked in the search"]]],
-        ["photos", "Tyre page photos", [["C1b", "C1b: gallery with a thumbnail row per tyre (chosen 16 Dec)"], ["C1b-2", "C1b-2: photo cards for every chosen tyre"]]],
+        ["photos", "Tyre page photos", [["C1b", "C1b: gallery of the tyre picked in Your tyres (changed 22 Dec)"], ["C1b-2", "C1b-2: photo cards for every chosen tyre"]]],
         ["prices", "Used tyre prices", [["rule", "By tread depth, from the A9 price rule (default)"], ["flat", "Flat $49 + GST for every used tyre (Home v8.5)"]]],
         // These two are business settings (A9 has the same switches), so they are stored in the settings.
         ["privateDelivery", "Delivery to a private address", [["on", "On: customers can choose To your address (default)"], ["off", "Coming soon: only fitted at a partner shop"]], "setting"],
@@ -9627,7 +9591,9 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
       render12();
       return;
     }
-    addedToCart({ model: d.m, tyres: d.c.tyres, prices: d.c.prices, count: cartCount(getState(), key6), optionA: optionA() });
+    const c = cartOf(getState(), key6);
+    const n5 = c ? c.serials.filter((x) => (c.from || {})[x] === modelId3).length : serials.length;
+    location.href = url(`site/tyre.html?model=${encodeURIComponent(modelId3)}&qty=${n5 || serials.length}&added=1`);
   }
   function step(id6, by) {
     const s2 = getState();
@@ -15177,32 +15143,38 @@ A new ${d.noun},Yes` : "";
     renderBar(v);
   }
   function gallery(s2, v) {
-    const gu = v.chosen.find((t) => t.serial === ui4.gid) || v.chosen[0] || null;
+    const n5 = v.chosen.length;
+    const gu = shownTyre(v);
+    const idx = gu ? v.chosen.indexOf(gu) : -1;
     const gi = gu ? ui4.gi || 0 : 0;
-    const KIND = ["", "side", "tread", "date"];
-    const NAME = ["", "side wall", "tread", "date stamp"];
-    const cap2 = gu && gi ? `Actual photo · ${modelOf8(s2, gu).brand} ${modelOf8(s2, gu).model}, ${mm2(gu.tread)} · ${NAME[gi]}` : "Representative image";
+    const m = gu ? modelOf8(s2, gu) : null;
+    const name = m ? `${m.brand} ${m.model}` : "";
+    const cap2 = gu && gi ? `Actual photo · ${name}, ${mm2(gu.tread)} · ${PHOTOS[gi][1].toLowerCase()}` : "Representative image";
+    const flash2 = gu && lastShown && lastShown !== gu.serial ? " flash" : "";
+    lastShown = gu ? gu.serial : null;
+    const thumb = (k) => `<span class="gth">
+      <button type="button" class="thumb${gi === k ? " on" : ""}" aria-label="${PHOTOS[k][1]} photo of tyre ${idx + 1}" aria-pressed="${gi === k}" data-action="gal" data-arg="${gu.serial}|${k}">${photo(gu, PHOTOS[k][0])}</button>
+      <span class="gth-l">${PHOTOS[k][1]}</span></span>`;
     return `<div class="tp-gal">
-    <div class="card tp-hero">
-      ${gi && gu ? `<span class="bigph">${photo(gu, KIND[gi], cap2)}</span>` : stockImage(420)}
+    ${gu ? `<div class="ghd${flash2}" aria-live="polite">
+      <span class="ynum is-on" aria-hidden="true">${idx + 1}</span>
+      <span class="ghd-t"><strong>Tyre ${idx + 1} of ${n5} · ${esc(name)}</strong><span>${esc(mm2(gu.tread))} tread · Made ${madeYear(gu.year)} · ${money(v.price(gu))}</span></span>
+      ${n5 > 1 ? `<span class="ghd-nav">
+        <button type="button" class="gnav" aria-label="Show the photos of the previous tyre" data-action="step" data-arg="-1">${ICO4.prev}</button>
+        <button type="button" class="gnav" aria-label="Show the photos of the next tyre" data-action="step" data-arg="1">${ICO4.next}</button>
+      </span>` : ""}
+    </div>` : ""}
+    <div class="card tp-hero${flash2}">
+      ${gi && gu ? `<span class="bigph">${photo(gu, PHOTOS[gi][0], cap2)}</span><span class="htag" aria-hidden="true"><span class="ynum is-on">${idx + 1}</span>Tyre ${idx + 1} · ${esc(mm2(gu.tread))}</span>` : stockImage(420)}
       <span class="cap">${esc(cap2)}</span>
     </div>
-    <div class="grows" data-gallery>
-      <div class="grow-rep">
+    <div class="gstrip" data-gallery role="group" aria-label="${gu ? "Photos of tyre " + (idx + 1) : "Photos"}">
+      <span class="gth grep">
         <button type="button" class="thumb rep${gi === 0 ? " on" : ""}" aria-label="Show representative image" aria-pressed="${gi === 0}" data-action="gal" data-arg="rep">${stockImage(52, "")}</button>
-        <span><strong>Representative image</strong>Actual photos of each of your tyres are below.</span>
-      </div>
-      ${v.chosen.map((t, i) => {
-      const m = modelOf8(s2, t);
-      const on = (k) => gu && gu.serial === t.serial && gi === k;
-      return `<div class="grow">
-          <div class="grow-l"><span class="ynum">${i + 1}</span><span><strong>${esc(m.brand)} ${esc(m.model)}</strong>${esc(mm2(t.tread))} tread · Made ${madeYear(t.year)}</span></div>
-          <div class="grow-th" role="group" aria-label="Photos of tyre ${i + 1}">
-            ${[1, 2, 3].map((k) => `<button type="button" class="thumb${on(k) ? " on" : ""}" aria-label="${["", "Side wall", "Tread", "Date stamp"][k]} photo of tyre ${i + 1}" aria-pressed="${on(k)}" data-action="gal" data-arg="${t.serial}|${k}">${photo(t, KIND[k])}</button>`).join("")}
-          </div>
-        </div>`;
-    }).join("")}
+        <span class="gth-l">Representative image</span></span>
+      ${gu ? `<span class="gsep" aria-hidden="true"></span>${[1, 2, 3, 4].map(thumb).join("")}` : ""}
     </div>
+    <p class="ghint">${gu ? n5 > 1 ? `Actual photos of tyre ${idx + 1}. Pick another tyre in Your ${n5} tyres to see its photos.` : "Actual photos of your tyre." : "Select tyres to see their actual photos here."}</p>
   </div>`;
   }
   function photoCards(s2, v) {
@@ -15247,7 +15219,7 @@ A new ${d.noun},Yes` : "";
     </div>
     ${ui4.limit ? `<div class="warnbox" role="alert">${ICO4.warn}<span>${esc(tickLimitMessage(s2))}</span></div>` : ""}
     <div class="ybox">
-      <div class="yhead"><span>${n5 ? "Your " + plural4(n5, "tyre") : "Your tyres"}</span><span class="yhint">${photos2 ? "Each tyre's photos and details are on the left" : "Tap a photo to see that tyre"}</span></div>
+      <div class="yhead"><span>${n5 ? "Your " + plural4(n5, "tyre") : "Your tyres"}</span><span class="yhint">${photos2 ? "Each tyre's photos and details are on the left" : "Tap a tyre to see its photos"}</span></div>
       ${n5 ? "" : '<div class="ynone">No tyres selected. Use + or tick tyres in the list below.</div>'}
       ${photos2 ? "" : `<ul class="ylist">${v.chosen.map((t, i) => yrow(s2, v, t, i)).join("")}</ul>`}
       ${undoT ? `<div class="undo" role="status"><span>Removed ${esc(modelOf8(s2, undoT).brand)} ${esc(modelOf8(s2, undoT).model)}, ${esc(mm2(undoT.tread))}.</span><button type="button" data-action="undo">Undo</button></div>` : ""}
@@ -15262,12 +15234,14 @@ A new ${d.noun},Yes` : "";
   }
   function yrow(s2, v, t, i) {
     const m = modelOf8(s2, t);
-    const gu = v.chosen.find((x) => x.serial === ui4.gid) || v.chosen[0];
-    const viewing = gu && gu.serial === t.serial && (ui4.gi || 0) > 0;
+    const gu = shownTyre(v);
+    const viewing = !!gu && gu.serial === t.serial;
     return `<li class="yrow${viewing ? " is-view" : ""}">
-    <button type="button" class="yph" data-action="show" data-arg="${t.serial}" aria-label="Show photos of the ${esc(m.brand)} ${esc(mm2(t.tread))} tyre">${photo(t, "side")}${CAM}</button>
-    <span class="ytx"><span class="yt1">${brandLogo(m.brand, 16)}<span class="ym">${esc(m.model)}</span></span><span class="yd"><strong>${esc(mm2(t.tread))}</strong> tread · Made ${madeYear(t.year)}</span></span>
-    <strong class="ypr">${money(v.price(t))}</strong>
+    <button type="button" class="ysel" data-action="show" data-arg="${t.serial}" aria-pressed="${viewing}">
+      <span class="yph">${photo(t, "side")}<span class="ynum sm${viewing ? " is-on" : ""}" aria-hidden="true">${i + 1}</span></span>
+      <span class="ytx"><span class="sr-only">Tyre ${i + 1}, show its photos: </span><span class="yt1">${brandLogo(m.brand, 16)}<span class="ym">${esc(m.model)}</span></span><span class="yd"><strong>${esc(mm2(t.tread))}</strong> tread · Made ${madeYear(t.year)}</span>${viewing ? `<span class="yview">${ICO4.eye}Photos showing</span>` : ""}</span>
+      <strong class="ypr">${money(v.price(t))}</strong>
+    </button>
     <button type="button" class="yx" aria-label="Remove the ${esc(m.brand)} ${esc(mm2(t.tread))} tyre" data-action="remove" data-arg="${t.serial}">${ICO4.x}</button>
   </li>`;
   }
@@ -15356,6 +15330,11 @@ A new ${d.noun},Yes` : "";
     save7();
     render35();
   }
+  function toGallery() {
+    if (innerWidth >= 900) return;
+    const el = document.querySelector(".ghd") || document.querySelector(".tp-hero");
+    if (el) el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
   function addSelection() {
     const s2 = getState();
     const key6 = cartKey2();
@@ -15393,7 +15372,7 @@ A new ${d.noun},Yes` : "";
     save7();
     render35();
   }
-  var root35, bar3, params4, modelId, urlQty, cartKey2, mm2, plural4, ICO4, UIKEY, ui4, save7, opts, tyreOf4, modelOf8, handlers2;
+  var root35, bar3, params4, modelId, urlQty, justAdded, cartKey2, mm2, plural4, ICO4, UIKEY, ui4, save7, opts, tyreOf4, modelOf8, shownTyre, PHOTOS, lastShown, handlers2;
   var init_tyre = __esm({
     "js/pages/tyre.js"() {
       init_boot();
@@ -15408,12 +15387,14 @@ A new ${d.noun},Yes` : "";
       init_tyre_text();
       init_shop_modals();
       init_hold_timer();
+      init_toast();
       boot();
       root35 = document.getElementById("tyre-root");
       bar3 = document.getElementById("tp-bar");
       params4 = new URLSearchParams(location.search);
       modelId = params4.get("model") || "";
       urlQty = Math.max(0, parseInt(params4.get("qty"), 10) || 0);
+      justAdded = params4.get("added") === "1";
       cartKey2 = () => getState().persons.site || "guest";
       mm2 = (d) => d == null ? "New" : d.toFixed(1) + " mm";
       plural4 = (n5, w) => n5 + " " + (n5 === 1 ? w : w + "s");
@@ -15430,16 +15411,22 @@ A new ${d.noun},Yes` : "";
         down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
         shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0049E2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>',
         cart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L22 7H6"/></svg>',
+        prev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+        next: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+        eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
         plusCirc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
         minusCirc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>'
       };
       UIKEY = "tw-tyre:" + modelId;
       ui4 = session.get(UIKEY, null);
-      if (ui4 && ui4.qty !== urlQty) ui4 = null;
+      if (ui4 && (ui4.qty !== urlQty || justAdded)) ui4 = null;
       save7 = () => session.set(UIKEY, ui4);
       opts = (s2) => ({ holdId: cartKey2(), exclude: otherSets(s2) });
       tyreOf4 = (s2, serial) => s2.tyres.find((t) => t.serial === serial);
       modelOf8 = (s2, t) => s2.catalogue.find((m) => m.id === t.modelId) || {};
+      shownTyre = (v) => v.chosen.find((t) => t.serial === ui4.gid) || v.chosen[0] || null;
+      PHOTOS = [null, ["whole", "Whole tyre"], ["side", "Side wall"], ["tread", "Tread"], ["date", "Date stamp"]];
+      lastShown = null;
       handlers2 = {
         inc: () => {
           const s2 = getState();
@@ -15499,7 +15486,17 @@ A new ${d.noun},Yes` : "";
           ui4.gi = 1;
           save7();
           render35();
-          if (innerWidth < 900) document.querySelector(".tp-hero").scrollIntoView({ block: "center", behavior: "smooth" });
+          toGallery();
+        },
+        step: (by) => {
+          const v = view(getState());
+          const n5 = v.chosen.length;
+          if (n5 < 2) return;
+          const i = v.chosen.indexOf(shownTyre(v));
+          ui4.gid = v.chosen[(i + Number(by) + n5) % n5].serial;
+          ui4.gi = ui4.gi || 1;
+          save7();
+          render35();
         },
         expand: (serial) => {
           ui4.open = ui4.open === serial ? null : serial;
@@ -15535,9 +15532,9 @@ A new ${d.noun},Yes` : "";
       delegate(bar3, handlers2);
       root35.addEventListener("keydown", (e) => {
         if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-        const b = e.target.closest(".grow-th .thumb");
+        const b = e.target.closest(".gstrip .thumb");
         if (!b) return;
-        const row4 = Array.from(b.parentElement.querySelectorAll(".thumb"));
+        const row4 = Array.from(b.closest(".gstrip").querySelectorAll(".thumb"));
         const i = row4.indexOf(b) + (e.key === "ArrowRight" ? 1 : -1);
         if (row4[i]) {
           e.preventDefault();
@@ -15547,6 +15544,12 @@ A new ${d.noun},Yes` : "";
       render35();
       startHoldTimers();
       subscribe(render35);
+      if (justAdded) {
+        const v = view(getState());
+        if (v.added) toast(`${v.chosen.length === 1 ? "1 tyre" : v.chosen.length + " tyres"} added to your cart and held for ${getState().settings.holdMinutes} minutes.`, 5e3);
+        params4.delete("added");
+        history.replaceState(null, "", location.pathname + "?" + params4.toString() + location.hash);
+      }
     }
   });
 

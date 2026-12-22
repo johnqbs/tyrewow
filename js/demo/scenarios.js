@@ -49,7 +49,7 @@ export const SCENARIOS = [
     persons: { site: 'guest' }, options: { home: 'B' },
     steps: [
       { page: 'site/index.html', text: 'On the Continental EcoContact 6 card, press + to make it 2 tyres and see the exact total.' },
-      { page: tyrePage(ECO, 2), text: 'This is the tyre page with 8 available (C1a). Click a thumbnail of tyre 2: the main image changes.' },
+      { page: tyrePage(ECO, 2), text: 'This is the tyre page with 8 available (C1a). In Your 2 tyres, click tyre 2: the photos on the left change to that tyre. Click one of its thumbnails: the main image changes.' },
       { text: 'Press Add 2 tyres to cart, then Checkout.' },
       { text: 'In Check before you order (C3b), tick the confirmation, then press Continue to checkout.' },
       { text: 'Checkout (C10): enter the details (or press Demo: fill in sample details), choose Fitted at a partner shop, Mt Albert Tyre & Auto, pay by card, tick the terms and press Pay.' },
@@ -83,13 +83,13 @@ export const SCENARIOS = [
     steps: [
       { page: tyrePage(ECO, 4), text: 'Press −: the weakest tyre is removed, with Undo.' },
       { text: 'Press × on a chosen tyre to remove it, then Undo to put it back.' },
-      { text: 'Tick a tyre in the list to add it. The total and the gallery rows update at once.' }
+      { text: 'Tick a tyre in the list to add it. The total and Your tyres update at once.' }
     ] },
   { id: 'S6', group: 'buying', title: 'The 4-tyre limit', portals: ['Customer website'],
     persons: { site: 'guest' }, options: { home: 'B' },
     steps: [
-      { page: 'site/index.html', text: 'On one card, make it 2 tyres and press Add 2 to cart.' },
-      { text: 'On another card, make it 3 tyres and press Add 3 to cart: it is blocked, and the pop-up explains the limit.' },
+      { page: 'site/index.html', text: 'On one card, make it 2 tyres and press Add 2 to cart. The tyres are added and their tyre page opens.' },
+      { page: 'site/index.html', text: 'Back in the shop, on another card, make it 3 tyres and press Add 3 to cart: it is blocked, and the pop-up explains the limit.' },
       { page: tyrePage(ECO, 4), text: 'On a tyre page, + stops at 4, and ticking a fifth tyre is refused.' }
     ] },
   { id: 'S7', group: 'buying', title: 'A tyre sells while you look', portals: ['Customer website'],

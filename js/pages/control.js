@@ -77,7 +77,7 @@ function renderOutbox(s) {
 // prices from the A9 tread-depth rule or the flat $49 of Home v8.5.
 const OPTIONS = [
   ['home', 'Home page', [['B', 'Option B: all tyres, quantity on each card (default)'], ['A', 'Option A: quantity asked in the search']]],
-  ['photos', 'Tyre page photos', [['C1b', 'C1b: gallery with a thumbnail row per tyre (chosen 16 Dec)'], ['C1b-2', 'C1b-2: photo cards for every chosen tyre']]],
+  ['photos', 'Tyre page photos', [['C1b', 'C1b: gallery of the tyre picked in Your tyres (changed 22 Dec)'], ['C1b-2', 'C1b-2: photo cards for every chosen tyre']]],
   ['prices', 'Used tyre prices', [['rule', 'By tread depth, from the A9 price rule (default)'], ['flat', 'Flat $49 + GST for every used tyre (Home v8.5)']]],
   // These two are business settings (A9 has the same switches), so they are stored in the settings.
   ['privateDelivery', 'Delivery to a private address', [['on', 'On: customers can choose To your address (default)'], ['off', 'Coming soon: only fitted at a partner shop']], 'setting'],

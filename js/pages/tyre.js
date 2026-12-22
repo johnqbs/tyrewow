@@ -1,6 +1,9 @@
 // Tyre page (C1b layout for every case: C1a 3 or more left, C1b 2 left, C1c 1 left; C1b-2 photo cards when the
 // control page picks it). Ported from the C1b script: quantity stepper, "Your N tyres" with × and Undo, ticks in
-// the Available tyres list, the gallery of 16 Dec, Add to cart, then Checkout through "Check before you order".
+// the Available tyres list, Add to cart, then Checkout through "Check before you order".
+// Gallery (client review, 22 Dec): the left side shows one tyre at a time, the one picked in "Your N tyres" on the
+// right. Picking a tyre loads its photos as thumbnails and puts its whole-tyre photo in the main image; the tyre's
+// number, name and tread are shown above the photos and the picked row is marked, so it is clear whose photos they are.
 // The rules are in js/logic/matching.js (bestSet, nextBest, weakest, matchNotes) and js/logic/cart.js.
 import { boot } from '../boot.js';
 import { getState, subscribe, write, now } from '../store.js';
@@ -10,10 +13,11 @@ import { priceOf } from '../logic/pricing.js';
 import { esc, delegate, patch, session } from '../ui/dom.js';
 import { url } from '../paths.js';
 import { money } from '../ui/format.js';
-import { brandLogo, photo, madeYear, CAM, stockImage } from '../ui/tyre-art.js';
+import { brandLogo, photo, madeYear, stockImage } from '../ui/tyre-art.js';
 import { treadRange } from '../ui/tyre-text.js';
 import { limitPopup, checkBeforeOrder } from '../ui/shop-modals.js';
 import { holdMarkup, startHoldTimers } from '../ui/hold-timer.js';
+import { toast } from '../ui/toast.js';
 
 boot();
 const root = document.getElementById('tyre-root');
@@ -21,6 +25,7 @@ const bar = document.getElementById('tp-bar');
 const params = new URLSearchParams(location.search);
 const modelId = params.get('model') || '';
 const urlQty = Math.max(0, parseInt(params.get('qty'), 10) || 0);
+const justAdded = params.get('added') === '1'; // arrived from Add to cart on a home card
 const cartKey = () => getState().persons.site || 'guest';
 const mm = (d) => d == null ? 'New' : d.toFixed(1) + ' mm';
 const plural = (n, w) => n + ' ' + (n === 1 ? w : w + 's');
@@ -38,6 +43,9 @@ const ICO = {
   down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0049E2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>',
   cart: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L22 7H6"/></svg>',
+  prev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  next: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  eye: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;display:block"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   plusCirc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   minusCirc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>'
 };
@@ -45,7 +53,7 @@ const ICO = {
 // ---------- Page state: kept for this tab, so a refresh at any step shows the same selection ----------
 const UIKEY = 'tw-tyre:' + modelId;
 let ui = session.get(UIKEY, null);
-if (ui && ui.qty !== urlQty) ui = null; // a new visit from a card with another quantity picks again
+if (ui && (ui.qty !== urlQty || justAdded)) ui = null; // a new visit from a card with another quantity picks again
 const save = () => session.set(UIKEY, ui);
 
 function cartSet(s) {
@@ -122,33 +130,44 @@ function render() {
   renderBar(v);
 }
 
+// The tyre whose photos the gallery shows: the one picked in "Your N tyres", else the first one.
+const shownTyre = (v) => v.chosen.find((t) => t.serial === ui.gid) || v.chosen[0] || null;
+const PHOTOS = [null, ['whole', 'Whole tyre'], ['side', 'Side wall'], ['tread', 'Tread'], ['date', 'Date stamp']];
+let lastShown = null; // to flash the gallery when another tyre is picked
+
 function gallery(s, v) {
-  const gu = v.chosen.find((t) => t.serial === ui.gid) || v.chosen[0] || null;
+  const n = v.chosen.length;
+  const gu = shownTyre(v);
+  const idx = gu ? v.chosen.indexOf(gu) : -1;
   const gi = gu ? ui.gi || 0 : 0;
-  const KIND = ['', 'side', 'tread', 'date'];
-  const NAME = ['', 'side wall', 'tread', 'date stamp'];
-  const cap = gu && gi ? `Actual photo · ${modelOf(s, gu).brand} ${modelOf(s, gu).model}, ${mm(gu.tread)} · ${NAME[gi]}` : 'Representative image';
+  const m = gu ? modelOf(s, gu) : null;
+  const name = m ? `${m.brand} ${m.model}` : '';
+  const cap = gu && gi ? `Actual photo · ${name}, ${mm(gu.tread)} · ${PHOTOS[gi][1].toLowerCase()}` : 'Representative image';
+  const flash = gu && lastShown && lastShown !== gu.serial ? ' flash' : '';
+  lastShown = gu ? gu.serial : null;
+  const thumb = (k) => `<span class="gth">
+      <button type="button" class="thumb${gi === k ? ' on' : ''}" aria-label="${PHOTOS[k][1]} photo of tyre ${idx + 1}" aria-pressed="${gi === k}" data-action="gal" data-arg="${gu.serial}|${k}">${photo(gu, PHOTOS[k][0])}</button>
+      <span class="gth-l">${PHOTOS[k][1]}</span></span>`;
   return `<div class="tp-gal">
-    <div class="card tp-hero">
-      ${gi && gu ? `<span class="bigph">${photo(gu, KIND[gi], cap)}</span>` : stockImage(420)}
+    ${gu ? `<div class="ghd${flash}" aria-live="polite">
+      <span class="ynum is-on" aria-hidden="true">${idx + 1}</span>
+      <span class="ghd-t"><strong>Tyre ${idx + 1} of ${n} · ${esc(name)}</strong><span>${esc(mm(gu.tread))} tread · Made ${madeYear(gu.year)} · ${money(v.price(gu))}</span></span>
+      ${n > 1 ? `<span class="ghd-nav">
+        <button type="button" class="gnav" aria-label="Show the photos of the previous tyre" data-action="step" data-arg="-1">${ICO.prev}</button>
+        <button type="button" class="gnav" aria-label="Show the photos of the next tyre" data-action="step" data-arg="1">${ICO.next}</button>
+      </span>` : ''}
+    </div>` : ''}
+    <div class="card tp-hero${flash}">
+      ${gi && gu ? `<span class="bigph">${photo(gu, PHOTOS[gi][0], cap)}</span><span class="htag" aria-hidden="true"><span class="ynum is-on">${idx + 1}</span>Tyre ${idx + 1} · ${esc(mm(gu.tread))}</span>` : stockImage(420)}
       <span class="cap">${esc(cap)}</span>
     </div>
-    <div class="grows" data-gallery>
-      <div class="grow-rep">
+    <div class="gstrip" data-gallery role="group" aria-label="${gu ? 'Photos of tyre ' + (idx + 1) : 'Photos'}">
+      <span class="gth grep">
         <button type="button" class="thumb rep${gi === 0 ? ' on' : ''}" aria-label="Show representative image" aria-pressed="${gi === 0}" data-action="gal" data-arg="rep">${stockImage(52, '')}</button>
-        <span><strong>Representative image</strong>Actual photos of each of your tyres are below.</span>
-      </div>
-      ${v.chosen.map((t, i) => {
-        const m = modelOf(s, t);
-        const on = (k) => gu && gu.serial === t.serial && gi === k;
-        return `<div class="grow">
-          <div class="grow-l"><span class="ynum">${i + 1}</span><span><strong>${esc(m.brand)} ${esc(m.model)}</strong>${esc(mm(t.tread))} tread · Made ${madeYear(t.year)}</span></div>
-          <div class="grow-th" role="group" aria-label="Photos of tyre ${i + 1}">
-            ${[1, 2, 3].map((k) => `<button type="button" class="thumb${on(k) ? ' on' : ''}" aria-label="${['', 'Side wall', 'Tread', 'Date stamp'][k]} photo of tyre ${i + 1}" aria-pressed="${on(k)}" data-action="gal" data-arg="${t.serial}|${k}">${photo(t, KIND[k])}</button>`).join('')}
-          </div>
-        </div>`;
-      }).join('')}
+        <span class="gth-l">Representative image</span></span>
+      ${gu ? `<span class="gsep" aria-hidden="true"></span>${[1, 2, 3, 4].map(thumb).join('')}` : ''}
     </div>
+    <p class="ghint">${gu ? (n > 1 ? `Actual photos of tyre ${idx + 1}. Pick another tyre in Your ${n} tyres to see its photos.` : 'Actual photos of your tyre.') : 'Select tyres to see their actual photos here.'}</p>
   </div>`;
 }
 
@@ -195,7 +214,7 @@ function buyPanel(s, v, photos) {
     </div>
     ${ui.limit ? `<div class="warnbox" role="alert">${ICO.warn}<span>${esc(tickLimitMessage(s))}</span></div>` : ''}
     <div class="ybox">
-      <div class="yhead"><span>${n ? 'Your ' + plural(n, 'tyre') : 'Your tyres'}</span><span class="yhint">${photos ? "Each tyre's photos and details are on the left" : 'Tap a photo to see that tyre'}</span></div>
+      <div class="yhead"><span>${n ? 'Your ' + plural(n, 'tyre') : 'Your tyres'}</span><span class="yhint">${photos ? "Each tyre's photos and details are on the left" : 'Tap a tyre to see its photos'}</span></div>
       ${n ? '' : '<div class="ynone">No tyres selected. Use + or tick tyres in the list below.</div>'}
       ${photos ? '' : `<ul class="ylist">${v.chosen.map((t, i) => yrow(s, v, t, i)).join('')}</ul>`}
       ${undoT ? `<div class="undo" role="status"><span>Removed ${esc(modelOf(s, undoT).brand)} ${esc(modelOf(s, undoT).model)}, ${esc(mm(undoT.tread))}.</span><button type="button" data-action="undo">Undo</button></div>` : ''}
@@ -211,12 +230,14 @@ function buyPanel(s, v, photos) {
 
 function yrow(s, v, t, i) {
   const m = modelOf(s, t);
-  const gu = v.chosen.find((x) => x.serial === ui.gid) || v.chosen[0];
-  const viewing = gu && gu.serial === t.serial && (ui.gi || 0) > 0;
+  const gu = shownTyre(v);
+  const viewing = !!gu && gu.serial === t.serial;
   return `<li class="yrow${viewing ? ' is-view' : ''}">
-    <button type="button" class="yph" data-action="show" data-arg="${t.serial}" aria-label="Show photos of the ${esc(m.brand)} ${esc(mm(t.tread))} tyre">${photo(t, 'side')}${CAM}</button>
-    <span class="ytx"><span class="yt1">${brandLogo(m.brand, 16)}<span class="ym">${esc(m.model)}</span></span><span class="yd"><strong>${esc(mm(t.tread))}</strong> tread · Made ${madeYear(t.year)}</span></span>
-    <strong class="ypr">${money(v.price(t))}</strong>
+    <button type="button" class="ysel" data-action="show" data-arg="${t.serial}" aria-pressed="${viewing}">
+      <span class="yph">${photo(t, 'side')}<span class="ynum sm${viewing ? ' is-on' : ''}" aria-hidden="true">${i + 1}</span></span>
+      <span class="ytx"><span class="sr-only">Tyre ${i + 1}, show its photos: </span><span class="yt1">${brandLogo(m.brand, 16)}<span class="ym">${esc(m.model)}</span></span><span class="yd"><strong>${esc(mm(t.tread))}</strong> tread · Made ${madeYear(t.year)}</span>${viewing ? `<span class="yview">${ICO.eye}Photos showing</span>` : ''}</span>
+      <strong class="ypr">${money(v.price(t))}</strong>
+    </button>
     <button type="button" class="yx" aria-label="Remove the ${esc(m.brand)} ${esc(mm(t.tread))} tyre" data-action="remove" data-arg="${t.serial}">${ICO.x}</button>
   </li>`;
 }
@@ -345,7 +366,16 @@ const handlers = {
     if (arg === 'rep') { ui.gi = 0; } else { const [serial, k] = arg.split('|'); ui.gid = serial; ui.gi = +k; }
     save(); render();
   },
-  show: (serial) => { ui.gid = serial; ui.gi = 1; save(); render(); if (innerWidth < 900) document.querySelector('.tp-hero').scrollIntoView({ block: 'center', behavior: 'smooth' }); },
+  show: (serial) => { ui.gid = serial; ui.gi = 1; save(); render(); toGallery(); },
+  step: (by) => {
+    const v = view(getState());
+    const n = v.chosen.length;
+    if (n < 2) return;
+    const i = v.chosen.indexOf(shownTyre(v));
+    ui.gid = v.chosen[(i + Number(by) + n) % n].serial;
+    ui.gi = ui.gi || 1;
+    save(); render();
+  },
   expand: (serial) => { ui.open = ui.open === serial ? null : serial; save(); render(); },
   acc: () => { const s = getState(); const v = view(s); const open = ui.acc != null ? ui.acc : v.chosen.some((t) => t.modelId !== modelId); ui.acc = !open; save(); render(); },
   ob: (k) => { ui.ob = k; save(); render(); },
@@ -359,6 +389,12 @@ const handlers = {
 };
 delegate(root, handlers);
 delegate(bar, handlers);
+// On phones the gallery is above "Your N tyres": bring the new photos into view.
+function toGallery() {
+  if (innerWidth >= 900) return;
+  const el = document.querySelector('.ghd') || document.querySelector('.tp-hero');
+  if (el) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 
 /**
  * Add to cart (or Update cart). Prices and availability are checked again when the tyres are held: a tyre
@@ -398,9 +434,9 @@ function addSelection() {
 // Arrow keys move along a row of gallery thumbnails (requirements 16 Dec, row 9).
 root.addEventListener('keydown', (e) => {
   if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-  const b = e.target.closest('.grow-th .thumb');
+  const b = e.target.closest('.gstrip .thumb');
   if (!b) return;
-  const row = Array.from(b.parentElement.querySelectorAll('.thumb'));
+  const row = Array.from(b.closest('.gstrip').querySelectorAll('.thumb'));
   const i = row.indexOf(b) + (e.key === 'ArrowRight' ? 1 : -1);
   if (row[i]) { e.preventDefault(); row[i].focus(); }
 });
@@ -408,3 +444,10 @@ root.addEventListener('keydown', (e) => {
 render();
 startHoldTimers();
 subscribe(render);
+// Arrived from Add to cart on a home card: say so once, then drop the flag so a refresh does not repeat it.
+if (justAdded) {
+  const v = view(getState());
+  if (v.added) toast(`${v.chosen.length === 1 ? '1 tyre' : v.chosen.length + ' tyres'} added to your cart and held for ${getState().settings.holdMinutes} minutes.`, 5000);
+  params.delete('added');
+  history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash);
+}
