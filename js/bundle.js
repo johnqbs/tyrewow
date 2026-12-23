@@ -2691,6 +2691,25 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
     box.appendChild(t);
     setTimeout(() => t.remove(), ms);
   }
+  function cartToast({ title = "Product added to cart", name, meta, img = "", href, ms = 1800, then }) {
+    document.querySelectorAll(".ctoast").forEach((x) => x.remove());
+    const t = document.createElement("div");
+    t.className = "ctoast";
+    t.setAttribute("role", "status");
+    t.setAttribute("aria-live", "polite");
+    t.innerHTML = `<div class="ct-body">
+      <span class="ct-img">${img}<span class="ct-tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+      <span class="ct-txt"><strong class="ct-title">${title}</strong><span class="ct-name">${name}</span><span class="ct-meta">${meta}</span></span>
+    </div>
+    <a class="ct-foot" href="${href}"><span class="ct-wait">Opening the tyre page…</span><span class="ct-go">View now<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <span class="ct-bar" aria-hidden="true"><span style="animation-duration:${ms}ms"></span></span>`;
+    document.body.appendChild(t);
+    const timer = setTimeout(() => {
+      if (then) then();
+    }, ms);
+    t.querySelector(".ct-foot").addEventListener("click", () => clearTimeout(timer));
+    return t;
+  }
   var box;
   var init_toast = __esm({
     "js/ui/toast.js"() {
@@ -4012,7 +4031,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
           persons: { site: "guest" },
           options: { home: "B" },
           steps: [
-            { page: "site/index.html", text: "On one card, make it 2 tyres and press Add 2 to cart. The tyres are added and their tyre page opens." },
+            { page: "site/index.html", text: "On one card, make it 2 tyres and press Add 2 to cart. A Product added to cart notice shows, then their tyre page opens." },
             { page: "site/index.html", text: "Back in the shop, on another card, make it 3 tyres and press Add 3 to cart: it is blocked, and the pop-up explains the limit." },
             { page: tyrePage(ECO, 4), text: "On a tyre page, + stops at 4, and ticking a fifth tyre is refused." }
           ]
@@ -9573,6 +9592,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
     });
   }
   function add2(modelId3) {
+    if (leaving2) return;
     const s2 = getState();
     const row4 = shopModels(s2).find((r) => r.model.id === modelId3);
     if (!row4) return;
@@ -9593,7 +9613,18 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
     }
     const c = cartOf(getState(), key6);
     const n5 = c ? c.serials.filter((x) => (c.from || {})[x] === modelId3).length : serials.length;
-    location.href = url(`site/tyre.html?model=${encodeURIComponent(modelId3)}&qty=${n5 || serials.length}&added=1`);
+    const href = url(`site/tyre.html?model=${encodeURIComponent(modelId3)}&qty=${n5 || serials.length}&added=1`);
+    const total = d.c.prices.reduce((a, p) => a + p, 0);
+    leaving2 = true;
+    cartToast({
+      name: `${serials.length} × ${esc(d.m.brand)} ${esc(d.m.model)}`,
+      meta: `${esc(d.m.size)} ${esc(d.m.rating)} · <b>${money(total)}</b> + GST`,
+      img: `<img src="${asset("tyre-representative.jpg")}" alt="" height="50">`,
+      href,
+      then: () => {
+        location.href = href;
+      }
+    });
   }
   function step(id6, by) {
     const s2 = getState();
@@ -9635,7 +9666,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
     }
     sync();
   }
-  var root11, KEY3, ui2, save3, q0, cartKey, optionA, searchQty, ICO3, QC, FILTERS, tyreSideSmall, tag, nameEl, addBtn, priceEl;
+  var root11, KEY3, ui2, save3, q0, cartKey, optionA, searchQty, ICO3, QC, FILTERS, tyreSideSmall, tag, nameEl, addBtn, priceEl, leaving2;
   var init_home = __esm({
     "js/pages/home.js"() {
       init_boot();
@@ -9648,6 +9679,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
       init_tyre_art();
       init_shop_modals();
       init_tyre_text();
+      init_toast();
       boot();
       root11 = document.getElementById("shop-root");
       KEY3 = "tw-home";
@@ -9688,6 +9720,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
       nameEl = (d) => d.a ? `${esc(d.m.brand)} ${esc(d.m.model)}` : `<a class="tname" href="${d.href}">${esc(d.m.brand)} ${esc(d.m.model)}</a>`;
       addBtn = (d, cls = "") => `<button type="button" class="btn btn-primary cadd ${cls}" data-action="add" data-arg="${d.m.id}">${ICO3.cart}${d.q === 1 ? "Add to cart" : "Add " + d.q + " to cart"}</button>`;
       priceEl = (d, big = 28) => `<span class="cprice" style="font-size:${big}px">${money(d.c.total)}</span><span class="gst">+ GST</span>`;
+      leaving2 = false;
       delegate(root11, {
         ask: () => ask(null),
         "clear-qty": () => {
@@ -14305,7 +14338,7 @@ A new ${d.noun},Yes` : "";
     return `<div class="t4-hold">${icon("clock", 20)}<span>Your ${plural(n5, "tyre")} are held for you for${holdMarkup(c.holdUntil, "")}. Prices are locked while they are held. Trade accounts have no limit on tyres per order.</span></div>`;
   }
   function render31() {
-    if (leaving2) return;
+    if (leaving3) return;
     const s2 = getState();
     const a = acc();
     if (!a || !a.roles.includes("Buyer")) {
@@ -14401,7 +14434,7 @@ A new ${d.noun},Yes` : "";
       return;
     }
     if (r.status === "paid") {
-      leaving2 = true;
+      leaving3 = true;
       session.set(FORM, {});
       location.href = url("trade/order-placed.html?id=" + encodeURIComponent(r.order.id));
       return;
@@ -14411,7 +14444,7 @@ A new ${d.noun},Yes` : "";
     else payMsg2 = { tone: "info", text: "The payment was cancelled. Your tyres are still held, so you can try again." };
     render31();
   }
-  var root31, FORM, key3, acc, audit13, f6, errs7, tried2, payMsg2, settleTimer2, leaving2, save6, star2;
+  var root31, FORM, key3, acc, audit13, f6, errs7, tried2, payMsg2, settleTimer2, leaving3, save6, star2;
   var init_trade_checkout = __esm({
     "js/pages/trade-checkout.js"() {
       init_boot();
@@ -14437,7 +14470,7 @@ A new ${d.noun},Yes` : "";
       tried2 = false;
       payMsg2 = null;
       settleTimer2 = null;
-      leaving2 = false;
+      leaving3 = false;
       save6 = () => {
         const x = Object.assign({}, f6);
         delete x.cardNo;
@@ -15387,7 +15420,6 @@ A new ${d.noun},Yes` : "";
       init_tyre_text();
       init_shop_modals();
       init_hold_timer();
-      init_toast();
       boot();
       root35 = document.getElementById("tyre-root");
       bar3 = document.getElementById("tp-bar");
@@ -15545,8 +15577,6 @@ A new ${d.noun},Yes` : "";
       startHoldTimers();
       subscribe(render35);
       if (justAdded) {
-        const v = view(getState());
-        if (v.added) toast(`${v.chosen.length === 1 ? "1 tyre" : v.chosen.length + " tyres"} added to your cart and held for ${getState().settings.holdMinutes} minutes.`, 5e3);
         params4.delete("added");
         history.replaceState(null, "", location.pathname + "?" + params4.toString() + location.hash);
       }

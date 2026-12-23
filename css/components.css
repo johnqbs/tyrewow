@@ -248,3 +248,24 @@ body.presenting [data-demo-only]{display:none!important}
 .modal.wide .em-pair{gap:16px}
 @media (max-width:600px){.mail-b{padding:18px 16px}.em-facts > div{grid-template-columns:minmax(0,1fr)}.em-sms{max-width:none;flex-basis:100%}}
 .modal:has(.em-pair){max-width:1000px;max-height:calc(100vh - 40px);overflow:auto}
+
+/* "Product added to cart" toast on the shop page (client review, 23 Dec) */
+.ctoast{position:fixed;top:20px;right:24px;z-index:96;width:min(380px,calc(100vw - 24px));background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(10,26,68,.08);border-radius:16px;box-shadow:0 20px 44px rgba(6,18,58,.22),0 2px 6px rgba(6,18,58,.08);overflow:hidden;animation:ct-in .42s cubic-bezier(.2,.9,.3,1.15) both}
+.ct-body{display:flex;gap:14px;align-items:center;padding:14px 16px 12px}
+.ct-img{position:relative;width:60px;height:60px;flex:none;border-radius:12px;background:#FFFFFF;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.ct-img img{height:50px !important;width:auto;display:block}
+.ct-tick{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#1FAE46;box-shadow:0 0 0 3px #FFFFFF;display:inline-flex;align-items:center;justify-content:center;animation:ct-pop .5s .18s cubic-bezier(.2,.9,.3,1.5) both}
+.ct-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ct-title{font:700 16px var(--font-body);color:var(--navy)}
+.ct-name{font-size:14px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-meta{font-size:13px;color:var(--muted)}
+.ct-meta b{color:var(--navy)}
+.ct-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-top:1px solid var(--line-soft);font-size:13px;color:var(--muted);text-decoration:none}
+.ct-go{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--blue)}
+.ct-foot:hover .ct-go{text-decoration:underline}
+.ct-bar{display:block;height:3px;background:var(--tint)}
+.ct-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#4C8DFF);transform-origin:left center;animation:ct-run linear both}
+@keyframes ct-in{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ct-pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes ct-run{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:599px){.ctoast{top:12px;left:12px;right:12px;width:auto}}

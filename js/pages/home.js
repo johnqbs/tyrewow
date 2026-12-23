@@ -12,6 +12,7 @@ import { money } from '../ui/format.js';
 import { brandLogo, miniPhoto, madeYear, CAM } from '../ui/tyre-art.js';
 import { askQuantity, limitPopup } from '../ui/shop-modals.js';
 import { pickText, availText } from '../ui/tyre-text.js';
+import { cartToast } from '../ui/toast.js';
 
 boot();
 const root = document.getElementById('shop-root');
@@ -200,7 +201,9 @@ function ask(afterQuery) {
   });
 }
 
+let leaving = false; // the tyre page is opening after Add to cart: a second press does nothing
 function add(modelId) {
+  if (leaving) return;
   const s = getState();
   const row = shopModels(s).find((r) => r.model.id === modelId);
   if (!row) return;
@@ -213,11 +216,21 @@ function add(modelId) {
   });
   if (res.limit) { limitPopup({ limit: res.limit, count: cartCount(getState(), key) }); return; }
   if (res.gone) { render(); return; }
-  // Client review, 22 Dec: once the tyres are added, the tyre page opens so the customer sees the exact tyres
-  // they added, with their photos. The tyre page says they were added (it replaces the Added to cart pop-up here).
+  // Client review, 22 and 23 Dec: once the tyres are added, a "Product added to cart" toast shows here, then the
+  // tyre page opens so the customer sees the exact tyres they added, with their photos (this replaces the Added
+  // to cart pop-up on Home).
   const c = cartOf(getState(), key);
   const n = c ? c.serials.filter((x) => (c.from || {})[x] === modelId).length : serials.length;
-  location.href = url(`site/tyre.html?model=${encodeURIComponent(modelId)}&qty=${n || serials.length}&added=1`);
+  const href = url(`site/tyre.html?model=${encodeURIComponent(modelId)}&qty=${n || serials.length}&added=1`);
+  const total = d.c.prices.reduce((a, p) => a + p, 0);
+  leaving = true;
+  cartToast({
+    name: `${serials.length} × ${esc(d.m.brand)} ${esc(d.m.model)}`,
+    meta: `${esc(d.m.size)} ${esc(d.m.rating)} · <b>${money(total)}</b> + GST`,
+    img: `<img src="${asset('tyre-representative.jpg')}" alt="" height="50">`,
+    href,
+    then: () => { location.href = href; }
+  });
 }
 
 delegate(root, {

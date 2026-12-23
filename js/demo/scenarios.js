@@ -88,7 +88,7 @@ export const SCENARIOS = [
   { id: 'S6', group: 'buying', title: 'The 4-tyre limit', portals: ['Customer website'],
     persons: { site: 'guest' }, options: { home: 'B' },
     steps: [
-      { page: 'site/index.html', text: 'On one card, make it 2 tyres and press Add 2 to cart. The tyres are added and their tyre page opens.' },
+      { page: 'site/index.html', text: 'On one card, make it 2 tyres and press Add 2 to cart. A Product added to cart notice shows, then their tyre page opens.' },
       { page: 'site/index.html', text: 'Back in the shop, on another card, make it 3 tyres and press Add 3 to cart: it is blocked, and the pop-up explains the limit.' },
       { page: tyrePage(ECO, 4), text: 'On a tyre page, + stops at 4, and ticking a fifth tyre is refused.' }
     ] },

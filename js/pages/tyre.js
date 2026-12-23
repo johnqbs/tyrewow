@@ -17,7 +17,6 @@ import { brandLogo, photo, madeYear, stockImage } from '../ui/tyre-art.js';
 import { treadRange } from '../ui/tyre-text.js';
 import { limitPopup, checkBeforeOrder } from '../ui/shop-modals.js';
 import { holdMarkup, startHoldTimers } from '../ui/hold-timer.js';
-import { toast } from '../ui/toast.js';
 
 boot();
 const root = document.getElementById('tyre-root');
@@ -444,10 +443,9 @@ root.addEventListener('keydown', (e) => {
 render();
 startHoldTimers();
 subscribe(render);
-// Arrived from Add to cart on a home card: say so once, then drop the flag so a refresh does not repeat it.
+// Arrived from Add to cart on a home card (the home page already showed "Product added to cart"): the page
+// starts from the cart's tyres; drop the flag so a refresh keeps any later changes.
 if (justAdded) {
-  const v = view(getState());
-  if (v.added) toast(`${v.chosen.length === 1 ? '1 tyre' : v.chosen.length + ' tyres'} added to your cart and held for ${getState().settings.holdMinutes} minutes.`, 5000);
   params.delete('added');
   history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash);
 }
