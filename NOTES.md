@@ -141,5 +141,13 @@ Milestone 1 (foundations), 18 Dec 2026.
 - **23 Dec**: before the tyre page opens, a "Product added to cart" toast shows on the shop page for about 2 seconds (top right; full width on phones): the tyre image with a green tick, "2 × Continental EcoContact 6", size, rating and the total + GST, and a bar that runs down under "Opening the tyre page…". "View now" opens it at once; a second Add to cart press meanwhile does nothing. cartToast in js/ui/toast.js.
 - **Tyre page gallery (C1b)**: the left side no longer lists the chosen tyres again (that replaces the 16 Dec "one thumbnail row per tyre"). It shows one tyre at a time: the one picked in "Your N tyres" on the right. A bar above the main image names it (number, "Tyre 2 of 4", brand and model, tread, year made, price) with arrows to step to the previous or next tyre; below the main image are that tyre's photos (whole tyre, side wall, tread, date stamp) beside the representative image. Picking a tyre on the right (anywhere on its row, not only its photo) loads its thumbnails and puts its whole-tyre photo in the main image, which carries the tyre's number; the picked row is highlighted, numbered to match and says "Photos showing". When the shown tyre is removed, the gallery moves to tyre 1. The C1b-2 photo cards option is unchanged. Scenario steps S1, S5 and S6 were reworded to match.
 
+## Changes from the client's review, 23 Dec 2026 (the 4-tyre limit)
+- A greyed-out + now answers a press with a notice (same style as "Product added to cart", amber, closes by itself after 5 seconds or with ×) instead of doing nothing:
+  - Tyre page, 4 tyres selected: "You have 4 tyres selected. That is the most for one order. Unselect a tyre with ×, then add another." Ticking a fifth tyre in the list says "…then tick this one."; Undo when full says "…then add the one you want." The C1b warning box still shows as before.
+  - Tyre page, no more matching tyres left: "No more matching tyres".
+  - Shop card at 4: "Up to 4 tyres per order". Shop card at its stock: "No more of this tyre: there are only N of the … in stock. Other brands in <size> may have more."
+  - noticeToast in js/ui/toast.js. Adding over the limit with Add to cart still opens the existing limit pop-up.
+- Every page links js/bundle.js and the CSS with ?v=<hash> (tools/build.mjs), so a reload after an update fetches the new files.
+
 ## Open questions
 See the milestone report in the project thread.

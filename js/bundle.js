@@ -2710,6 +2710,30 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
     t.querySelector(".ct-foot").addEventListener("click", () => clearTimeout(timer));
     return t;
   }
+  function noticeToast({ title, text = "", tone = "warn", ms = 5e3 }) {
+    document.querySelectorAll(".ntoast").forEach((x) => x.remove());
+    const t = document.createElement("div");
+    t.className = "ctoast ntoast tone-" + tone;
+    t.setAttribute("role", "alert");
+    const icon2 = tone === "warn" ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4B00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0049E2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+    t.innerHTML = `<div class="ct-body">
+      <span class="nt-ic" aria-hidden="true">${icon2}</span>
+      <span class="ct-txt"><strong class="ct-title">${title}</strong>${text ? `<span class="nt-text">${text}</span>` : ""}</span>
+      <button type="button" class="nt-x" aria-label="Close this message"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <span class="ct-bar nt-bar" aria-hidden="true"><span style="animation-duration:${ms}ms"></span></span>`;
+    document.body.appendChild(t);
+    const close = () => {
+      t.classList.add("is-out");
+      setTimeout(() => t.remove(), 220);
+    };
+    const timer = setTimeout(close, ms);
+    t.querySelector(".nt-x").addEventListener("click", () => {
+      clearTimeout(timer);
+      close();
+    });
+    return t;
+  }
   var box;
   var init_toast = __esm({
     "js/ui/toast.js"() {
@@ -9498,7 +9522,7 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
     return `<div class="cstep" role="group" aria-label="Number of tyres for ${esc(name)}">
     <button type="button" class="${d.q <= 1 ? "is-off" : ""}" aria-label="One fewer tyre" aria-disabled="${d.q <= 1}" data-action="dec" data-arg="${d.m.id}">&minus;</button>
     <output aria-live="polite">${d.q}</output>
-    <button type="button" class="${d.q >= d.max ? "is-off" : ""}" aria-label="One more tyre" aria-disabled="${d.q >= d.max}" data-action="inc" data-arg="${d.m.id}">+</button></div>`;
+    <button type="button" class="${d.q >= d.max ? "is-off" : ""}" aria-label="One more tyre" aria-disabled="${d.q >= d.max}" data-action="inc" data-arg="${d.m.id}"${d.q >= d.max ? ` data-why="${d.max >= getState().settings.maxPerOrder ? "limit" : "stock"}"` : ""}>+</button></div>`;
   }
   function gridCard(s2, row4) {
     const d = cardData(s2, row4);
@@ -9764,6 +9788,19 @@ var __TW_JS = new URL("paths.js", __TW_SCRIPT.src).href;
         dec: (id6, el) => step(id6, -1),
         inc: (id6, el) => step(id6, 1),
         add: (id6) => add2(id6)
+      });
+      root11.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-why]");
+        if (!b || !root11.contains(b)) return;
+        const s2 = getState();
+        const m = s2.catalogue.find((x) => x.id === b.dataset.arg) || {};
+        if (b.dataset.why === "limit") {
+          const max = s2.settings.maxPerOrder;
+          noticeToast({ title: `Up to ${max} tyres per order`, text: `You can order up to ${max} tyres at a time, so ${max} is the most for this tyre.` });
+        } else {
+          const n5 = (b.closest(".cstep") || b).querySelector("output")?.textContent || "";
+          noticeToast({ tone: "info", title: "No more of this tyre", text: `There ${n5 === "1" ? "is only 1" : "are only " + esc(n5)} of the ${esc(m.brand)} ${esc(m.model)} in stock. Other brands in ${esc(m.size)} may have more.` });
+        }
       });
       root11.addEventListener("click", (e) => {
         const card3 = e.target.closest(".tcard[data-href]");
@@ -15232,7 +15269,8 @@ A new ${d.noun},Yes` : "";
     const own = v.chosen.filter((t) => t.modelId === modelId).length;
     const undoT = ui4.undo ? tyreOf4(s2, ui4.undo) : null;
     const sp = v.notes.spread.toFixed(1);
-    const incOff = n5 >= v.max || !nextBest(s2, modelId, ui4.sel, opts(s2));
+    const atMax = n5 >= v.max;
+    const incOff = atMax || !nextBest(s2, modelId, ui4.sel, opts(s2));
     return `<div class="card pad tp-buy">
     <div class="tp-brand">${brandLogo(m.brand, 40)}${m.isNew ? '<span class="new-b">New tyre</span>' : '<span class="used-b">Used tyre</span>'}</div>
     <div><h1 class="d tp-size">${esc(m.size)}</h1><div class="tp-name">${esc(m.brand)} ${esc(m.model)} · ${esc(m.rating)}</div></div>
@@ -15247,7 +15285,7 @@ A new ${d.noun},Yes` : "";
       <span class="qty" role="group" aria-labelledby="qh">
         <button class="qb${n5 <= 1 ? " is-off" : ""}" type="button" aria-label="One fewer tyre (removes the last tyre in your list)" aria-disabled="${n5 <= 1}" data-action="dec">${ICO4.minus}</button>
         <span class="qn" aria-live="polite">${n5}</span>
-        <button class="qb${incOff ? " is-off" : ""}" type="button" aria-label="One more tyre (adds the next best match)" aria-disabled="${incOff}" data-action="inc">${ICO4.plus}</button>
+        <button class="qb${incOff ? " is-off" : ""}" type="button" aria-label="One more tyre (adds the next best match)" aria-disabled="${incOff}" data-action="inc"${incOff ? ` data-why="${atMax ? "limit" : "none"}"` : ""}>${ICO4.plus}</button>
       </span>
     </div>
     ${ui4.limit ? `<div class="warnbox" role="alert">${ICO4.warn}<span>${esc(tickLimitMessage(s2))}</span></div>` : ""}
@@ -15363,6 +15401,11 @@ A new ${d.noun},Yes` : "";
     save7();
     render35();
   }
+  function limitToast(kind) {
+    const max = getState().settings.maxPerOrder;
+    const then = { inc: "then add another.", tick: "then tick this one.", undo: "then add the one you want." }[kind] || "then add this one.";
+    noticeToast({ title: `You have ${max} tyres selected`, text: `That is the most for one order. Unselect a tyre with ×, ${then}` });
+  }
   function toGallery() {
     if (innerWidth >= 900) return;
     const el = document.querySelector(".ghd") || document.querySelector(".tp-hero");
@@ -15420,6 +15463,7 @@ A new ${d.noun},Yes` : "";
       init_tyre_text();
       init_shop_modals();
       init_hold_timer();
+      init_toast();
       boot();
       root35 = document.getElementById("tyre-root");
       bar3 = document.getElementById("tp-bar");
@@ -15467,6 +15511,7 @@ A new ${d.noun},Yes` : "";
             ui4.limit = true;
             save7();
             render35();
+            limitToast("inc");
             return;
           }
           const u = nextBest(s2, modelId, ui4.sel, opts(s2));
@@ -15487,6 +15532,7 @@ A new ${d.noun},Yes` : "";
             ui4.undo = null;
             save7();
             render35();
+            limitToast("undo");
             return;
           }
           change(ui4.sel.includes(ui4.undo) ? ui4.sel : ui4.sel.concat(ui4.undo), { undo: null });
@@ -15498,6 +15544,7 @@ A new ${d.noun},Yes` : "";
             ui4.limit = true;
             save7();
             render35();
+            limitToast("tick");
             return;
           }
           change(i >= 0 ? ui4.sel.filter((x) => x !== serial) : ui4.sel.concat(serial), { undo: null });
@@ -15562,6 +15609,19 @@ A new ${d.noun},Yes` : "";
       };
       delegate(root35, handlers2);
       delegate(bar3, handlers2);
+      root35.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-why]");
+        if (!b || !root35.contains(b)) return;
+        if (b.dataset.why === "limit") {
+          ui4.limit = true;
+          save7();
+          render35();
+          limitToast("inc");
+        } else if (b.dataset.why === "none") {
+          const m = getState().catalogue.find((x) => x.id === modelId) || {};
+          noticeToast({ tone: "info", title: "No more matching tyres", text: `Every tyre in ${esc(m.size || "this size")} with this tread pattern is already in your list.` });
+        }
+      });
       root35.addEventListener("keydown", (e) => {
         if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
         const b = e.target.closest(".gstrip .thumb");

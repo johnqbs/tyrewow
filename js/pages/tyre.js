@@ -17,6 +17,7 @@ import { brandLogo, photo, madeYear, stockImage } from '../ui/tyre-art.js';
 import { treadRange } from '../ui/tyre-text.js';
 import { limitPopup, checkBeforeOrder } from '../ui/shop-modals.js';
 import { holdMarkup, startHoldTimers } from '../ui/hold-timer.js';
+import { noticeToast } from '../ui/toast.js';
 
 boot();
 const root = document.getElementById('tyre-root');
@@ -193,7 +194,8 @@ function buyPanel(s, v, photos) {
   const own = v.chosen.filter((t) => t.modelId === modelId).length;
   const undoT = ui.undo ? tyreOf(s, ui.undo) : null;
   const sp = v.notes.spread.toFixed(1);
-  const incOff = n >= v.max || !nextBest(s, modelId, ui.sel, opts(s)); // + greys out when no more tyres of the size are left
+  const atMax = n >= v.max;
+  const incOff = atMax || !nextBest(s, modelId, ui.sel, opts(s)); // + greys out when no more tyres of the size are left
   return `<div class="card pad tp-buy">
     <div class="tp-brand">${brandLogo(m.brand, 40)}${m.isNew ? '<span class="new-b">New tyre</span>' : '<span class="used-b">Used tyre</span>'}</div>
     <div><h1 class="d tp-size">${esc(m.size)}</h1><div class="tp-name">${esc(m.brand)} ${esc(m.model)} · ${esc(m.rating)}</div></div>
@@ -208,7 +210,7 @@ function buyPanel(s, v, photos) {
       <span class="qty" role="group" aria-labelledby="qh">
         <button class="qb${n <= 1 ? ' is-off' : ''}" type="button" aria-label="One fewer tyre (removes the last tyre in your list)" aria-disabled="${n <= 1}" data-action="dec">${ICO.minus}</button>
         <span class="qn" aria-live="polite">${n}</span>
-        <button class="qb${incOff ? ' is-off' : ''}" type="button" aria-label="One more tyre (adds the next best match)" aria-disabled="${incOff}" data-action="inc">${ICO.plus}</button>
+        <button class="qb${incOff ? ' is-off' : ''}" type="button" aria-label="One more tyre (adds the next best match)" aria-disabled="${incOff}" data-action="inc"${incOff ? ` data-why="${atMax ? 'limit' : 'none'}"` : ''}>${ICO.plus}</button>
       </span>
     </div>
     ${ui.limit ? `<div class="warnbox" role="alert">${ICO.warn}<span>${esc(tickLimitMessage(s))}</span></div>` : ''}
@@ -338,7 +340,7 @@ const handlers = {
   inc: () => {
     const s = getState();
     const max = s.settings.maxPerOrder;
-    if (ui.sel.length >= max) { ui.limit = true; save(); render(); return; }
+    if (ui.sel.length >= max) { ui.limit = true; save(); render(); limitToast('inc'); return; }
     const u = nextBest(s, modelId, ui.sel, opts(s));
     if (!u) return;
     change(ui.sel.concat(u.serial), u.modelId !== modelId ? { undo: null, acc: true } : { undo: null });
@@ -352,13 +354,13 @@ const handlers = {
   undo: () => {
     const s = getState();
     if (!ui.undo) return;
-    if (!ui.sel.includes(ui.undo) && ui.sel.length >= s.settings.maxPerOrder) { ui.limit = true; ui.undo = null; save(); render(); return; }
+    if (!ui.sel.includes(ui.undo) && ui.sel.length >= s.settings.maxPerOrder) { ui.limit = true; ui.undo = null; save(); render(); limitToast('undo'); return; }
     change(ui.sel.includes(ui.undo) ? ui.sel : ui.sel.concat(ui.undo), { undo: null });
   },
   toggle: (serial) => {
     const s = getState();
     const i = ui.sel.indexOf(serial);
-    if (i < 0 && ui.sel.length >= s.settings.maxPerOrder) { ui.limit = true; save(); render(); return; }
+    if (i < 0 && ui.sel.length >= s.settings.maxPerOrder) { ui.limit = true; save(); render(); limitToast('tick'); return; }
     change(i >= 0 ? ui.sel.filter((x) => x !== serial) : ui.sel.concat(serial), { undo: null });
   },
   gal: (arg) => {
@@ -388,6 +390,23 @@ const handlers = {
 };
 delegate(root, handlers);
 delegate(bar, handlers);
+
+// Client review, 23 Dec: a greyed-out + still answers a press, with a notice that says why it cannot add.
+// (The delegate above ignores presses on controls marked aria-disabled, so this listener handles them.)
+function limitToast(kind) {
+  const max = getState().settings.maxPerOrder;
+  const then = { inc: 'then add another.', tick: 'then tick this one.', undo: 'then add the one you want.' }[kind] || 'then add this one.';
+  noticeToast({ title: `You have ${max} tyres selected`, text: `That is the most for one order. Unselect a tyre with ×, ${then}` });
+}
+root.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-why]');
+  if (!b || !root.contains(b)) return;
+  if (b.dataset.why === 'limit') { ui.limit = true; save(); render(); limitToast('inc'); }
+  else if (b.dataset.why === 'none') {
+    const m = getState().catalogue.find((x) => x.id === modelId) || {};
+    noticeToast({ tone: 'info', title: 'No more matching tyres', text: `Every tyre in ${esc(m.size || 'this size')} with this tread pattern is already in your list.` });
+  }
+});
 // On phones the gallery is above "Your N tyres": bring the new photos into view.
 function toGallery() {
   if (innerWidth >= 900) return;

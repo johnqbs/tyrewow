@@ -12,7 +12,7 @@ import { money } from '../ui/format.js';
 import { brandLogo, miniPhoto, madeYear, CAM } from '../ui/tyre-art.js';
 import { askQuantity, limitPopup } from '../ui/shop-modals.js';
 import { pickText, availText } from '../ui/tyre-text.js';
-import { cartToast } from '../ui/toast.js';
+import { cartToast, noticeToast } from '../ui/toast.js';
 
 boot();
 const root = document.getElementById('shop-root');
@@ -101,7 +101,7 @@ function stepper(d) {
   return `<div class="cstep" role="group" aria-label="Number of tyres for ${esc(name)}">
     <button type="button" class="${d.q <= 1 ? 'is-off' : ''}" aria-label="One fewer tyre" aria-disabled="${d.q <= 1}" data-action="dec" data-arg="${d.m.id}">&minus;</button>
     <output aria-live="polite">${d.q}</output>
-    <button type="button" class="${d.q >= d.max ? 'is-off' : ''}" aria-label="One more tyre" aria-disabled="${d.q >= d.max}" data-action="inc" data-arg="${d.m.id}">+</button></div>`;
+    <button type="button" class="${d.q >= d.max ? 'is-off' : ''}" aria-label="One more tyre" aria-disabled="${d.q >= d.max}" data-action="inc" data-arg="${d.m.id}"${d.q >= d.max ? ` data-why="${d.max >= getState().settings.maxPerOrder ? 'limit' : 'stock'}"` : ''}>+</button></div>`;
 }
 
 const tag = (m) => m.isNew ? '<span class="new-b">New tyre</span>' : '<span class="used-b">Used tyre</span>';
@@ -254,6 +254,21 @@ function step(id, by) {
   if (n < 1 || n > d.max) return;
   ui.cq[id] = n; save(); render();
 }
+// Client review, 23 Dec: a greyed-out + on a card still answers a press, with a notice that says why.
+// (The delegate ignores presses on controls marked aria-disabled, so this listener handles them.)
+root.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-why]');
+  if (!b || !root.contains(b)) return;
+  const s = getState();
+  const m = s.catalogue.find((x) => x.id === b.dataset.arg) || {};
+  if (b.dataset.why === 'limit') {
+    const max = s.settings.maxPerOrder;
+    noticeToast({ title: `Up to ${max} tyres per order`, text: `You can order up to ${max} tyres at a time, so ${max} is the most for this tyre.` });
+  } else {
+    const n = (b.closest('.cstep') || b).querySelector('output')?.textContent || '';
+    noticeToast({ tone: 'info', title: 'No more of this tyre', text: `There ${n === '1' ? 'is only 1' : 'are only ' + esc(n)} of the ${esc(m.brand)} ${esc(m.model)} in stock. Other brands in ${esc(m.size)} may have more.` });
+  }
+});
 // A click anywhere on a tyre card opens its tyre page (C1). Its own controls keep their job: Add to cart adds,
 // the photo thumbnails switch the photo and the stepper sets the number of tyres.
 root.addEventListener('click', (e) => {
